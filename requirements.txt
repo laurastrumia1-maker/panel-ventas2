@@ -1,0 +1,6 @@
+flask
+gunicorn
+anthropic
+gspread
+google-auth
+openpyxl

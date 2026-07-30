@@ -1,0 +1,127 @@
+PANEL DE VENTAS (versión web) — instructivo de publicación
+=============================================================
+
+Esto tiene 3 partes, en este orden: (1) preparar Google Sheets como base de datos,
+(2) subir el código a GitHub, (3) publicarlo en Render con un link.
+
+Sumado a esto, ya deberías tener tu clave de Anthropic guardada (la que creaste en
+console.anthropic.com / platform.claude.com → Claves de API).
+
+
+PARTE 1 — Preparar Google Sheets como base de datos
+-----------------------------------------------------
+
+1. Andá a https://console.cloud.google.com y creá un proyecto nuevo (o usá uno
+   existente). El nombre no importa, por ejemplo "panel-ventas".
+
+2. Buscá "Google Sheets API" en el buscador de arriba y hacé clic en "Habilitar"
+   (Enable).
+
+3. En el menú de la izquierda: "APIs y servicios" → "Credenciales" → "Crear
+   credenciales" → "Cuenta de servicio" (Service Account).
+   - Ponele un nombre, por ejemplo "panel-ventas-bot".
+   - No hace falta darle ningún rol especial, seguí con "Listo".
+
+4. Una vez creada la cuenta de servicio, hacé clic en ella, andá a la pestaña
+   "Claves" (Keys) → "Agregar clave" → "Crear clave nueva" → tipo **JSON**.
+   Se va a descargar un archivo .json a tu compu. **Este archivo es importante,
+   guardalo** (es el equivalente a una contraseña).
+
+5. Abrí ese archivo .json con el Bloc de notas. Vas a ver un campo que dice
+   "client_email", algo como:
+       "client_email": "panel-ventas-bot@panel-ventas-123456.iam.gserviceaccount.com"
+   Copiá ese mail completo.
+
+6. Andá a Google Sheets (sheets.google.com) y creá una planilla nueva y vacía.
+   Ponele el nombre que quieras, por ejemplo "Base de datos - Panel de Ventas".
+
+7. Compartila (botón "Compartir", arriba a la derecha) con el mail que copiaste
+   en el paso 5, dándole permiso de **Editor**.
+
+8. Mirá la URL de la planilla en el navegador. Va a verse así:
+       https://docs.google.com/spreadsheets/d/AQUI_HAY_UN_CODIGO_LARGO/edit
+   Copiá esa parte larga entre "/d/" y "/edit" — ese es el SHEET_ID que vamos
+   a necesitar más adelante.
+
+Con esto, guardá 3 cosas para el paso 3 de este instructivo:
+   a) El contenido completo del archivo .json descargado (todo el texto).
+   b) El SHEET_ID (el código largo de la URL).
+   c) Tu clave de Anthropic (sk-ant-...).
+
+
+PARTE 2 — Subir el código a GitHub
+-------------------------------------
+
+1. Si no tenés cuenta, creála gratis en https://github.com
+
+2. Una vez logueada, hacé clic en el "+" de arriba a la derecha → "New repository".
+   - Nombre: "panel-ventas" (o el que quieras).
+   - Dejalo en "Public" o "Private", cualquiera de las dos sirve.
+   - Creá el repositorio (no hace falta tildar ninguna opción extra).
+
+3. Adentro del repositorio recién creado, buscá el link/botón que dice
+   "uploading an existing file" (o el botón "Add file" → "Upload files").
+
+4. Arrastrá TODOS estos archivos y carpetas que te entregué:
+       app.py
+       requirements.txt
+       Procfile
+       templates/  (con index.html adentro)
+       static/     (con app.js y style.css adentro)
+
+   Nota: si tu navegador no te deja arrastrar carpetas completas, arrastrá los
+   archivos sueltos y GitHub va a preguntar si querés crear las carpetas
+   "templates" y "static" — decile que sí (tienen que llamarse EXACTAMENTE así).
+
+5. Al final de la página, hacé clic en "Commit changes" para guardar la subida.
+
+
+PARTE 3 — Publicar en Render
+--------------------------------
+
+1. Creá cuenta gratis en https://render.com (podés entrar directo con tu cuenta
+   de GitHub, es más rápido).
+
+2. Botón "New +" → "Web Service".
+
+3. Conectá tu repositorio "panel-ventas" de GitHub (Render te va a pedir
+   autorización la primera vez).
+
+4. Completá:
+   - Name: panel-ventas (o lo que quieras, va a formar parte del link)
+   - Region: la más cercana (Ohio o similar para Latinoamérica)
+   - Branch: main
+   - Runtime: Python 3
+   - Build Command:  pip install -r requirements.txt
+   - Start Command:  gunicorn app:app
+   - Instance Type: Free
+
+5. Antes de crear, bajá hasta "Environment Variables" (variables de entorno) y
+   agregá estas 3, una por una (botón "Add Environment Variable"):
+
+       ANTHROPIC_API_KEY           = tu clave sk-ant-...
+       GOOGLE_SERVICE_ACCOUNT_JSON = todo el contenido del archivo .json (pegalo completo)
+       SHEET_ID                    = el código largo de la URL de tu planilla
+
+   Estas variables NUNCA quedan visibles en el código ni en GitHub — viven
+   solo acá, en la configuración privada de Render.
+
+6. Hacé clic en "Create Web Service". Render va a instalar todo y publicarlo
+   (tarda 2-3 minutos la primera vez). Al terminar te va a dar un link como:
+
+       https://panel-ventas.onrender.com
+
+   Ese es el link que le pasás a tu jefe. Cualquiera de los dos puede entrar
+   ahí y usar la herramienta — todo lo que carguen se guarda en la misma
+   planilla de Google Sheets, compartido entre los dos.
+
+
+COSAS A TENER EN CUENTA
+---------------------------
+- El plan gratis de Render "duerme" el programa después de 15 minutos sin uso.
+  La primera vez que alguien entra después de un rato sin actividad, puede
+  tardar un minuto en cargar — es normal, no está roto.
+- Si en algún momento cambiás algo del código, hay que volver a subirlo a
+  GitHub (Parte 2) y Render lo va a re-publicar solo.
+- Si querés ver los datos "en crudo" en cualquier momento, podés abrir
+  directamente la planilla de Google Sheets que compartiste.
