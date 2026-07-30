@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Ventas</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="contenedor">
+    <header class="encabezado">
+      <div>
+        <h1>Panel de Ventas</h1>
+        <p class="subtitulo">Control de ventas, vendedores y objetivos para premios y acciones comerciales</p>
+      </div>
+      <span id="contador-items" class="contador"></span>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn activo" data-tab="cargar">Cargar factura</button>
+      <button class="tab-btn" data-tab="panel">Panel</button>
+      <button class="tab-btn" data-tab="vendedores">Vendedores</button>
+      <button class="tab-btn" data-tab="exportar">Exportar</button>
+    </nav>
+
+    <!-- TAB: Cargar factura -->
+    <section id="tab-cargar" class="tab-contenido activo">
+      <div class="tarjeta">
+        <label class="zona-drop" for="input-archivos">
+          <span class="icono">⬆</span>
+          <span>Subí una o varias facturas (PDF o foto)</span>
+          <span class="ayuda">Se leen automáticamente con IA, una por una</span>
+        </label>
+        <input type="file" id="input-archivos" accept="application/pdf,image/*" multiple hidden />
+        <div id="progreso-carga" class="progreso oculto">
+          <div class="progreso-texto"></div>
+          <div class="barra-fondo"><div class="barra-relleno"></div></div>
+        </div>
+      </div>
+
+      <div id="lista-pendientes"></div>
+
+      <div class="tarjeta">
+        <h3>Últimos ítems cargados</h3>
+        <table class="tabla-simple" id="tabla-recientes">
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: Panel -->
+    <section id="tab-panel" class="tab-contenido">
+      <div id="tarjetas-resumen" class="grid-resumen"></div>
+      <div class="tarjeta">
+        <div id="ranking-lista"></div>
+      </div>
+    </section>
+
+    <!-- TAB: Vendedores -->
+    <section id="tab-vendedores" class="tab-contenido">
+      <div class="tarjeta">
+        <p class="ayuda-texto">
+          El "Código/alias" es la clave que identifica al vendedor: puede ser un código numérico o, si la factura
+          solo trae el nombre, el nombre tal cual aparece escrito. Cargalo una vez y las próximas facturas con ese
+          mismo código o nombre se van a agrupar automáticamente acá.
+        </p>
+        <table class="tabla-simple" id="tabla-vendedores">
+          <thead>
+            <tr><th>Código/alias</th><th>Nombre</th><th>Objetivo mensual</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="form-inline">
+          <input type="text" id="v-codigo" placeholder="Código/alias" />
+          <input type="text" id="v-nombre" placeholder="Nombre" />
+          <input type="number" id="v-objetivo" placeholder="Objetivo" />
+          <button id="btn-agregar-vendedor" class="btn btn-primario">+ Agregar / actualizar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: Exportar -->
+    <section id="tab-exportar" class="tab-contenido">
+      <div class="tarjeta">
+        <p>Genera un Excel con hoja de Ranking (con medallas), Resumen por vendedor y Detalle completo de ventas.</p>
+        <button id="btn-exportar" class="btn btn-primario">⬇ Descargar Excel</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
